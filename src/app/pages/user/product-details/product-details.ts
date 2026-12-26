@@ -137,13 +137,6 @@ import { ProductCardComponent } from '../../../components/products/card/card';
             @if (maxInCart() && p.stock !== 0) {
               <p class="limit-note">{{ i18n.t('product.maxReached') }}</p>
             }
-
-            <dl class="detail-specs">
-              <div class="spec-row">
-                <dt>{{ i18n.t('product.skuLabel') }}</dt>
-                <dd dir="ltr">{{ p.slug }}</dd>
-              </div>
-            </dl>
           </div>
         </div>
 
