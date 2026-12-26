@@ -57,9 +57,7 @@ import { ThemeService } from '../../../services/theme-service';
       <div class="shell__body">
         <header class="shell__top">
           <div class="shell__who">
-            <span class="shell__who-label">{{ i18n.t('admin.signedInAs') }}</span>
             <strong>{{ auth.admin()?.name }}</strong>
-            <span class="shell__who-mail" dir="ltr">{{ auth.admin()?.email }}</span>
           </div>
 
           <div class="shell__actions">
