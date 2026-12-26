@@ -116,11 +116,11 @@ import { PriceService } from '../../../services/price-service';
             </a>
           </header>
 
-          @if (data.recentActivity.length === 0) {
+          @if (visibleActivity(data.recentActivity).length === 0) {
             <p class="panel__empty">{{ i18n.t('admin.dashboard.noActivity') }}</p>
           } @else {
             <ul class="feed">
-              @for (entry of data.recentActivity; track entry.id) {
+              @for (entry of visibleActivity(data.recentActivity); track entry.id) {
                 <li class="feed__item">
                   <span class="feed__action feed__action--{{ entry.action }}">
                     {{ i18n.t('admin.activity.actions.' + entry.action) }}
@@ -432,6 +432,10 @@ export class AdminDashboardComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  visibleActivity(entries: AdminStats['recentActivity']): AdminStats['recentActivity'] {
+    return entries.filter((entry) => entry.actor.email?.trim().toLowerCase() !== 'admin@raff.local');
   }
 
   formatDate(iso: string): string {
