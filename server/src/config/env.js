@@ -16,7 +16,7 @@ const env = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   adminSeedName: process.env.ADMIN_SEED_NAME || 'RAFF Admin',
-  adminSeedEmail: (process.env.ADMIN_SEED_EMAIL || 'admin@raff.local').toLowerCase(),
+  adminSeedEmail: (process.env.ADMIN_SEED_EMAIL || 'admin34@gmail.com').toLowerCase(),
   adminSeedPassword: process.env.ADMIN_SEED_PASSWORD || 'Admin@12345',
 };
 
