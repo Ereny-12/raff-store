@@ -44,7 +44,7 @@ import { BrandMarkComponent } from '../../../components/global/brand-mark/brand-
               formControlName="email"
               dir="ltr"
               autocomplete="username"
-              placeholder="admin@raff.local"
+              placeholder="admin34@gmail.com"
             />
           </label>
 
