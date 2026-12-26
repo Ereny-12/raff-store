@@ -42,15 +42,7 @@ npm start
 
 Open `http://localhost:4200` for the shop, `http://localhost:4200/admin/login` for the admin.
 
-**The admin login** comes from `server/.env`:
-
-```
-email:    admin@raff.local
-password: Admin@12345
-```
-
-Change both before you show the project to anyone (`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`,
-then `npm run seed:fresh`).
+**The live admin email** is `admin34@gmail.com`. For a new local seed, set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` in `server/.env` before running `npm run seed:fresh`. Do not commit the password.
 
 ### Which folder first
 
