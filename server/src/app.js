@@ -3,6 +3,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const env = require('./config/env');
 const publicRoutes = require('./routes/public.routes');
+const customerAuthRoutes = require('./routes/auth.routes');
 const adminAuthRoutes = require('./routes/admin-auth.routes');
 const adminStatsRoutes = require('./routes/admin-stats.routes');
 const adminProductRoutes = require('./routes/admin-products.routes');
@@ -25,6 +26,9 @@ app.get('/api/health', (req, res) => {
     uptime: Math.round(process.uptime()),
   });
 });
+
+// Customer sign-up, sign-in and profile (the storefront shop pages).
+app.use('/api/auth', customerAuthRoutes);
 
 // Public storefront routes (what the shop pages already call).
 app.use('/api', publicRoutes);

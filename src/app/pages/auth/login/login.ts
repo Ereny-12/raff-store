@@ -3,7 +3,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { USE_MOCK } from '../../../../environments/environment';
 import { I18nService } from '../../../services/i18n-service';
 import { AuthService } from '../../../services/auth-service';
 
@@ -368,13 +367,9 @@ export class LoginPageComponent implements OnInit {
       await firstValueFrom(this.auth.signup(name, email, password));
       this.pendingEmail.set(email.trim().toLowerCase());
 
-      if (USE_MOCK) {
-        await firstValueFrom(this.auth.login(email, password));
-        await this.router.navigateByUrl('/');
-        return;
-      }
-
-      this.step.set('otp');
+      // The account is ready as soon as it is created, so sign in right away.
+      await firstValueFrom(this.auth.login(email, password));
+      await this.router.navigateByUrl('/');
     } catch (error) {
       this.errorKey.set(this.mapError(error));
     } finally {

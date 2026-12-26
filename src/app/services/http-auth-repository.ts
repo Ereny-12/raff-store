@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API } from '../../environments/environment';
 import {
   AuthMessageResponse,
@@ -15,6 +15,17 @@ interface RawLoginResponse {
   status?: string;
   token?: string;
   user?: RawUser;
+}
+
+const TOKEN_KEY = 'raff.auth.token.v1';
+
+// The profile call needs the session token the AuthService already stored.
+function readStoredToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
 }
 
 @Injectable()
@@ -54,14 +65,23 @@ export class HttpAuthRepository implements AuthRepository {
     return this.http.post<AuthMessageResponse>(`${API.baseUrl}/auth/resend-otp`, { email });
   }
 
-  updateProfile(): Observable<IUser> {
-    return throwError(
-      () =>
-        new HttpErrorResponse({
-          status: 501,
-          error: { status: 'fail', message: 'The API has no profile update endpoint yet' },
+  updateProfile(email: string, name: string): Observable<IUser> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${readStoredToken()}` });
+    return this.http
+      .patch<{ status?: string; user?: RawUser }>(
+        `${API.baseUrl}/auth/profile`,
+        { email, name },
+        { headers },
+      )
+      .pipe(
+        map((response) => {
+          const user = mapUser(response?.user);
+          if (!user) {
+            throw new Error('Unexpected profile response');
+          }
+          return user;
         }),
-    );
+      );
   }
 
   me(token: string): Observable<IUser> {
