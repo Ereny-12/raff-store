@@ -1,0 +1,179 @@
+<a class="skip-link" href="#main-content">{{ i18n.t('nav.skipToContent') }}</a>
+
+@if (!adminLayout()) {
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" routerLink="/" (click)="closeMobileMenu()">
+      <app-brand-mark [size]="22" />
+      <span class="brand__text">{{ i18n.t('brand.name') }}</span>
+    </a>
+
+    <nav class="site-nav" [attr.aria-label]="i18n.t('brand.name')">
+      <a
+        routerLink="/"
+        routerLinkActive="site-nav__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="site-nav__link"
+      >
+        {{ i18n.t('nav.home') }}
+      </a>
+      <a routerLink="/shop" routerLinkActive="site-nav__link--active" class="site-nav__link">
+        {{ i18n.t('nav.shop') }}
+      </a>
+      <a routerLink="/cart" routerLinkActive="site-nav__link--active" class="site-nav__link">
+        {{ i18n.t('nav.cart') }}
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      @if (auth.isLoggedIn()) {
+        <a class="user-chip" routerLink="/account" [title]="auth.user()?.email ?? ''">
+          {{ auth.user()?.name }}
+        </a>
+        <button type="button" class="icon-btn auth-btn" (click)="auth.logout()">
+          {{ i18n.t('auth.logout') }}
+        </button>
+      } @else {
+        <a class="icon-btn auth-btn" routerLink="/login">{{ i18n.t('auth.loginTab') }}</a>
+      }
+
+      <button
+        type="button"
+        class="icon-btn lang-btn"
+        [attr.aria-label]="i18n.t('controls.toggleLanguage')"
+        (click)="i18n.toggleLanguage()"
+      >
+        <span>{{ i18n.t('controls.languageLabel') }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="
+          theme.isDark() ? i18n.t('controls.toggleThemeDark') : i18n.t('controls.toggleThemeLight')
+        "
+        (click)="theme.toggleTheme()"
+      >
+        @if (theme.isDark()) {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 2V4.5M12 19.5V22M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M2 12H4.5M19.5 12H22M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        } @else {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        }
+      </button>
+
+      <a
+        class="icon-btn wish-btn"
+        routerLink="/wishlist"
+        [attr.aria-label]="i18n.t('wishlist.title')"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+        @if (wishlist.count() > 0) {
+          <span class="cart-badge">{{ wishlist.count() }}</span>
+        }
+      </a>
+
+      <button
+        type="button"
+        class="icon-btn cart-btn"
+        [attr.aria-label]="i18n.t('controls.openCart')"
+        (click)="openCart($event)"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6H21L19.2 14.5H7.6L6 6ZM6 6L5.2 3.5H2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="9" cy="19" r="1.5" fill="currentColor" />
+          <circle cx="17.5" cy="19" r="1.5" fill="currentColor" />
+        </svg>
+        @if (cart.itemCount() > 0) {
+          <span class="cart-badge">{{ cart.itemCount() }}</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        [attr.aria-label]="
+          mobileMenuOpen() ? i18n.t('nav.menuClose') : i18n.t('nav.menuOpen')
+        "
+        (click)="toggleMobileMenu()"
+      >
+        @if (mobileMenuOpen()) {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        } @else {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav class="mobile-nav container" [attr.aria-label]="i18n.t('brand.name')">
+      <a
+        routerLink="/"
+        routerLinkActive="mobile-nav__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="mobile-nav__link"
+        (click)="closeMobileMenu()"
+      >
+        {{ i18n.t('nav.home') }}
+      </a>
+      <a
+        routerLink="/shop"
+        routerLinkActive="mobile-nav__link--active"
+        class="mobile-nav__link"
+        (click)="closeMobileMenu()"
+      >
+        {{ i18n.t('nav.shop') }}
+      </a>
+      <a
+        routerLink="/cart"
+        routerLinkActive="mobile-nav__link--active"
+        class="mobile-nav__link"
+        (click)="closeMobileMenu()"
+      >
+        {{ i18n.t('nav.cart') }}
+      </a>
+    </nav>
+  }
+</header>
+}
+
+<main id="main-content" class="site-main">
+  <router-outlet />
+</main>
+
+@if (!adminLayout()) {
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <app-brand-mark [size]="18" />
+      <span>{{ i18n.t('footer.copy') }}</span>
+    </div>
+    <nav class="site-footer__links" [attr.aria-label]="i18n.t('footer.linksLabel')">
+      <a routerLink="/about">{{ i18n.t('pages.about.title') }}</a>
+      <a routerLink="/contact">{{ i18n.t('pages.contact.title') }}</a>
+      <a routerLink="/returns">{{ i18n.t('pages.returns.title') }}</a>
+    </nav>
+    <p class="site-footer__note">{{ i18n.t('footer.note') }}</p>
+  </div>
+</footer>
+}
+
+<app-cart-drawer />
+<app-toast-container />
