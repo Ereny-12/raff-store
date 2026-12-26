@@ -9,7 +9,7 @@ export const USE_MOCK_AUTH = false;
 export const CATALOG_PAGE_LIMIT = 100;
 
 export const DATA_SOURCES = {
-  primary: 'https://raff-api.onrender.com/api',
+  primary: 'https://raff-shop-api.onrender.com/api',
 } as const;
 
 export const API = {

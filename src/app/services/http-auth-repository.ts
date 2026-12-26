@@ -34,7 +34,7 @@ export class HttpAuthRepository implements AuthRepository {
 
   login(email: string, password: string): Observable<AuthSession> {
     return this.http
-      .post<RawLoginResponse>(`${API.baseUrl}/auth/login`, { email, password })
+      .post<RawLoginResponse>(`${API.baseUrl}/customers/login`, { email, password })
       .pipe(
         map((response) => {
           const user = mapUser(response?.user);
@@ -47,7 +47,7 @@ export class HttpAuthRepository implements AuthRepository {
   }
 
   signup(name: string, email: string, password: string): Observable<AuthMessageResponse> {
-    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/auth/signup`, {
+    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/customers/signup`, {
       name,
       email,
       password,
@@ -55,21 +55,21 @@ export class HttpAuthRepository implements AuthRepository {
   }
 
   confirmEmail(email: string, otp: string): Observable<AuthMessageResponse> {
-    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/auth/confirm-email`, {
+    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/customers/confirm-email`, {
       email,
       otp,
     });
   }
 
   resendOtp(email: string): Observable<AuthMessageResponse> {
-    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/auth/resend-otp`, { email });
+    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/customers/resend-otp`, { email });
   }
 
   updateProfile(email: string, name: string): Observable<IUser> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${readStoredToken()}` });
     return this.http
       .patch<{ status?: string; user?: RawUser }>(
-        `${API.baseUrl}/auth/profile`,
+        `${API.baseUrl}/customers/me`,
         { email, name },
         { headers },
       )
@@ -87,7 +87,7 @@ export class HttpAuthRepository implements AuthRepository {
   me(token: string): Observable<IUser> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
     return this.http
-      .get<{ status?: string; user?: RawUser }>(`${API.baseUrl}/auth/me`, { headers })
+      .get<{ status?: string; user?: RawUser }>(`${API.baseUrl}/customers/me`, { headers })
       .pipe(
         map((response) => {
           const user = mapUser(response?.user);
