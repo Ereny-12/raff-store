@@ -128,7 +128,7 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
               </label>
 
               <div class="auth-links auth-links--end">
-                <a class="link-btn" routerLink="/forgot-password">{{ i18n.t('auth.forgot.link') }}</a>
+                <a class="link-btn link-btn--accent" routerLink="/forgot-password">{{ i18n.t('auth.forgot.link') }}</a>
               </div>
 
               @if (errorKey()) {
@@ -203,9 +203,10 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
                 {{ submitting() ? i18n.t('auth.working') : i18n.t('auth.signupCta') }}
               </button>
 
-              <div class="auth-links auth-links--end">
-                <button class="link-btn" type="button" (click)="switchMode('login')">
-                  {{ i18n.t('auth.alreadyAccount') }}
+              <div class="auth-links auth-links--end auth-links--copy">
+                <span class="auth-link-label">{{ alreadyAccountParts().prompt }}</span>
+                <button class="link-btn link-btn--accent" type="button" (click)="switchMode('login')">
+                  {{ alreadyAccountParts().action }}
                 </button>
               </div>
             </form>
@@ -319,6 +320,22 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
       border-color: var(--hairline-strong);
     }
 
+    .link-btn--accent,
+    .link-btn--accent:hover {
+      color: var(--accent);
+    }
+
+    .auth-links--copy {
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .auth-link-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
     .auth-back-home {
       font-size: 0.875rem;
       color: var(--text-muted);
@@ -366,6 +383,16 @@ export class LoginPageComponent implements OnInit {
   readonly otpForm = this.fb.nonNullable.group({
     otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
   });
+
+  alreadyAccountParts(): { prompt: string; action: string } {
+    const copy = this.i18n.t('auth.alreadyAccount');
+    const divider = Math.max(copy.indexOf('?'), copy.indexOf('؟'));
+    if (divider < 0) return { prompt: '', action: copy };
+    return {
+      prompt: copy.slice(0, divider + 1),
+      action: copy.slice(divider + 1).trim(),
+    };
+  }
 
   /** A field only turns red after she touches it or tries to submit. */
   showError(control: AbstractControl): boolean {
