@@ -9,7 +9,7 @@ import {
   RawProduct,
   unwrapProductListResponse,
 } from '../models/iproduct';
-import { ProductRepository } from './product-repository';
+import { ProductPage, ProductRepository } from './product-repository';
 import { filterAndSortProducts } from './product-query';
 import rawMockProducts from './products.mock.json';
 
@@ -44,6 +44,17 @@ export class MockProductRepository implements ProductRepository {
     }
 
     return of({ products: merged, total: filtered.length }).pipe(delay(80));
+  }
+
+  paged(query: ProductQuery, page: number, limit: number): Observable<ProductPage> {
+    const filtered = filterAndSortProducts(this.items, query);
+    const start = (page - 1) * limit;
+    return of({
+      products: filtered.slice(start, start + limit),
+      total: filtered.length,
+      page,
+      limit,
+    }).pipe(delay(80));
   }
 
   getBySlug(key: string): Observable<IProduct> {

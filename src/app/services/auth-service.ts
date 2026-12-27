@@ -23,20 +23,25 @@ export class AuthService {
   readonly token = this._token.asReadonly();
   readonly isLoggedIn = computed(() => this._user() !== null);
 
-  login(email: string, password: string): Observable<void> {
+  login(email: string, password: string, announce = true): Observable<void> {
     return this.repo.login(email.trim().toLowerCase(), password).pipe(
       map((session) => {
         this.storeSession(session.token, session.user);
-        this.toast.show(this.i18n.t('auth.welcome', { name: session.user.name }));
+        if (announce) {
+          this.toast.show(this.i18n.t('auth.welcome', { name: session.user.name }));
+        }
         return undefined;
       }),
     );
   }
 
   signup(name: string, email: string, password: string): Observable<void> {
-    return this.repo
-      .signup(name.trim(), email.trim().toLowerCase(), password)
-      .pipe(map(() => undefined));
+    return this.repo.signup(name.trim(), email.trim().toLowerCase(), password).pipe(
+      map(() => {
+        this.toast.show(this.i18n.t('auth.accountCreated'));
+        return undefined;
+      }),
+    );
   }
 
   confirmEmail(email: string, otp: string): Observable<void> {
@@ -78,6 +83,7 @@ export class AuthService {
         } else {
           this._user.set(user);
         }
+        this.toast.show(this.i18n.t('account.saved'));
         return undefined;
       }),
     );

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ORDER_REPOSITORY } from '../../../services/order-repository';
 import { I18nService } from '../../../services/i18n-service';
+import { ToastService } from '../../../services/toast-service';
 import { CartService } from '../../../services/cart-service';
 import { ErrorMapperService } from '../../../services/error-mapper-service';
 import { IOrder, OrderSubmission } from '../../../models/iorder';
@@ -423,6 +424,7 @@ export class CheckoutPageComponent implements OnInit {
   private readonly orderRepo = inject(ORDER_REPOSITORY);
   private readonly errorMapper = inject(ErrorMapperService);
   private readonly title = inject(Title);
+  private readonly toast = inject(ToastService);
   readonly cart = inject(CartService);
   readonly i18n = inject(I18nService);
 
@@ -486,6 +488,7 @@ export class CheckoutPageComponent implements OnInit {
       const order = await firstValueFrom(this.orderRepo.submit(payload));
       this.confirmedOrder.set(order);
       this.cart.clear();
+      this.toast.show(this.i18n.t('checkout.orderPlaced'));
     } catch (err) {
       const knownProducts = this.cart.lines().map((l) => l.product);
       const mapped = this.errorMapper.map(err, knownProducts);

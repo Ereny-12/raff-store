@@ -181,9 +181,14 @@ export class CartService {
   }
 
   removeItem(productId: string): void {
-    const updated = this.entriesSignal().filter((entry) => entry.productId !== productId);
+    const before = this.entriesSignal();
+    const updated = before.filter((entry) => entry.productId !== productId);
+    if (updated.length === before.length) {
+      return;
+    }
     this.entriesSignal.set(updated);
     this.persist(updated);
+    this.toast.show(this.i18n.t('toasts.removedFromCart'));
   }
 
   clear(): void {

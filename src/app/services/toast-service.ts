@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
 export interface ToastItem {
   id: number;
@@ -10,6 +10,12 @@ export interface ToastItem {
 export class ToastService {
   private nextId = 1;
   readonly toasts = signal<ToastItem[]>([]);
+
+  /** Success confirmations, shown at the top of the screen. */
+  readonly successToasts = computed(() => this.toasts().filter((toast) => toast.tone === 'success'));
+
+  /** Errors keep their own stack, so their place and look do not change. */
+  readonly errorToasts = computed(() => this.toasts().filter((toast) => toast.tone === 'error'));
 
   show(message: string, tone: 'success' | 'error' = 'success', durationMs = 2600): void {
     const id = this.nextId++;

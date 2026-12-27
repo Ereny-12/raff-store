@@ -64,6 +64,11 @@
     "sortNameAsc": "الاسم: أ إلى ي",
     "resultCount": "{{count}} منتج",
     "resultCountOne": "منتج واحد",
+    "pagination": "التنقل بين الصفحات",
+    "prevPage": "السابق",
+    "nextPage": "التالي",
+    "pageStatus": "الصفحة {{page}} من {{pages}}",
+    "goToPage": "اذهب إلى الصفحة {{page}}",
     "emptyTitle": "لا توجد منتجات مطابقة",
     "emptyBody": "جرّب مسح البحث أو توسيع نطاق السعر.",
     "quickAdd": "إضافة سريعة",
@@ -123,6 +128,7 @@
     "emptyTitle": "لا توجد منتجات لإتمام الطلب",
     "emptyBody": "أضف منتجاً واحداً على الأقل إلى السلة قبل إتمام الطلب.",
     "successTitle": "تم تأكيد طلبك",
+    "orderPlaced": "تم استلام طلبك بنجاح",
     "successBody": "تم استلام طلبك بنجاح. احتفظ برقم الطلب للرجوع إليه لاحقاً.",
     "orderIdLabel": "رقم الطلب",
     "orderSubtotalLabel": "الإجمالي المؤكد",
@@ -161,6 +167,11 @@
   },
   "toasts": {
     "addedToCart": "تمت إضافة {{name}} إلى السلة",
+    "removedFromCart": "تمت الإزالة من السلة",
+    "addedToWishlist": "تمت الإضافة إلى المفضلة",
+    "removedFromWishlist": "تمت الإزالة من المفضلة",
+    "wishlistCleared": "تم تفريغ المفضلة",
+    "successRegion": "رسائل النجاح",
     "stockLimit": "تم الوصول للحد الأقصى للمخزون من {{name}}"
   },
   "footer": {
@@ -202,7 +213,8 @@
       "passwordWeak": "الباسورد لازم فيه حرف إنجليزي ورقم."
     },
     "welcome": "أهلاً {{name}} 🤍",
-    "signedOut": "تم تسجيل الخروج"
+    "signedOut": "تم تسجيل الخروج",
+    "accountCreated": "تم إنشاء حسابك وتسجيل الدخول"
   },
   "wishlist": {
     "title": "المفضلة",

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, expand, map, of, reduce, shareReplay, tap, EMPTY } from 'rxjs';
+import { Observable, expand, forkJoin, map, of, reduce, shareReplay, tap, EMPTY } from 'rxjs';
 import { API, CATALOG_PAGE_LIMIT } from '../../environments/environment';
 import {
   IProduct,
@@ -11,7 +11,7 @@ import {
   unwrapProductListResponse,
   unwrapSingleProductResponse,
 } from '../models/iproduct';
-import { ProductRepository } from './product-repository';
+import { ProductPage, ProductRepository } from './product-repository';
 import { filterAndSortProducts } from './product-query';
 
 @Injectable()
@@ -19,6 +19,7 @@ export class HttpProductRepository implements ProductRepository {
   private readonly http = inject(HttpClient);
   private catalogCache$: Observable<IProduct[]> | null = null;
   private cachedItems: IProduct[] | null = null;
+  private readonly countCache = new Map<string, Observable<number>>();
 
   list(query?: ProductQuery): Observable<ProductListResult> {
     if (!this.hasServerFilters(query)) {
@@ -33,6 +34,24 @@ export class HttpProductRepository implements ProductRepository {
     const limit = query?.limit ?? CATALOG_PAGE_LIMIT;
     return this.fetchAllPages(query, limit).pipe(
       map((products) => ({ products, total: products.length })),
+    );
+  }
+
+  /**
+   * One page straight from the API's own paging (limit/page), plus how many
+   * products match the query so the shop can draw the page numbers.
+   */
+  paged(query: ProductQuery, page: number, limit: number): Observable<ProductPage> {
+    return forkJoin({
+      current: this.fetchPage(query, page, limit),
+      total: this.countMatching(query),
+    }).pipe(
+      map(({ current, total }) => ({
+        products: current.products,
+        total,
+        page,
+        limit,
+      })),
     );
   }
 
@@ -69,6 +88,20 @@ export class HttpProductRepository implements ProductRepository {
         (query.priceLte !== null && query.priceLte !== undefined) ||
         (query.sort && query.sort.trim() !== '-createdAt'),
     );
+  }
+
+  private countMatching(query: ProductQuery | undefined): Observable<number> {
+    const key = JSON.stringify(query ?? {});
+    const cached = this.countCache.get(key);
+    if (cached) {
+      return cached;
+    }
+    const request$ = this.fetchAllPages(query, CATALOG_PAGE_LIMIT).pipe(
+      map((items) => items.length),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    this.countCache.set(key, request$);
+    return request$;
   }
 
   private fetchFullCatalog(): Observable<IProduct[]> {

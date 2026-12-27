@@ -368,7 +368,8 @@ export class LoginPageComponent implements OnInit {
       this.pendingEmail.set(email.trim().toLowerCase());
 
       // The account is ready as soon as it is created, so sign in right away.
-      await firstValueFrom(this.auth.login(email, password));
+      // The sign-up confirmation is already on screen, so no second toast here.
+      await firstValueFrom(this.auth.login(email, password, false));
       await this.router.navigateByUrl('/');
     } catch (error) {
       this.errorKey.set(this.mapError(error));

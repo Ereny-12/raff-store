@@ -64,6 +64,11 @@
     "sortNameAsc": "Name: A to Z",
     "resultCount": "{{count}} products",
     "resultCountOne": "1 product",
+    "pagination": "Pagination",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageStatus": "Page {{page}} of {{pages}}",
+    "goToPage": "Go to page {{page}}",
     "emptyTitle": "No matching products",
     "emptyBody": "Try clearing your search or widening the price range.",
     "quickAdd": "Quick add",
@@ -123,6 +128,7 @@
     "emptyTitle": "No items to check out",
     "emptyBody": "Add at least one product to your cart before checking out.",
     "successTitle": "Order confirmed",
+    "orderPlaced": "Your order is placed",
     "successBody": "Your order has been received. Keep this reference id for your records.",
     "orderIdLabel": "Order ID",
     "orderSubtotalLabel": "Confirmed subtotal",
@@ -161,6 +167,11 @@
   },
   "toasts": {
     "addedToCart": "Added {{name}} to cart",
+    "removedFromCart": "Removed from your cart",
+    "addedToWishlist": "Added to your wishlist",
+    "removedFromWishlist": "Removed from your wishlist",
+    "wishlistCleared": "Wishlist cleared",
+    "successRegion": "Success messages",
     "stockLimit": "Maximum stock reached for {{name}}"
   },
   "footer": {
@@ -202,7 +213,8 @@
       "passwordWeak": "The password needs a letter and a number."
     },
     "welcome": "Welcome {{name}}",
-    "signedOut": "Signed out"
+    "signedOut": "Signed out",
+    "accountCreated": "Your account is created and you are signed in"
   },
   "wishlist": {
     "title": "Wishlist",
