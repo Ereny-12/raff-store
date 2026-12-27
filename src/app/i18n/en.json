@@ -185,6 +185,7 @@
     "passwordHint": "At least 8 characters, with a letter and a number.",
     "loginCta": "Sign in",
     "signupCta": "Create account",
+    "alreadyAccount": "Already have an account? Sign in",
     "logout": "Sign out",
     "working": "One moment...",
     "otpTitle": "Confirm your email",
