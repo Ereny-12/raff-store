@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { AdminProduct } from '../../../models/iadmin';
 import { AdminApiService } from '../../../services/admin-api-service';
 import { I18nService } from '../../../services/i18n-service';
@@ -7,6 +7,17 @@ import { PriceService } from '../../../services/price-service';
 import { ToastService } from '../../../services/toast-service';
 
 const CATEGORIES = ['sports', 'clothes', 'electronics', 'general'];
+
+// The same conditions the shop-api's product schema enforces.
+function isPositive(control: AbstractControl): ValidationErrors | null {
+  const value = Number(control.value);
+  return Number.isFinite(value) && value > 0 ? null : { positive: true };
+}
+
+function isWholeNumber(control: AbstractControl): ValidationErrors | null {
+  const value = Number(control.value);
+  return Number.isInteger(value) ? null : { whole: true };
+}
 
 @Component({
   selector: 'app-admin-products',
@@ -142,7 +153,15 @@ const CATEGORIES = ['sports', 'clothes', 'electronics', 'general'];
               <span class="field-label">{{ i18n.t('admin.products.name') }}</span>
               <input class="field-input" type="text" formControlName="name" />
               @if (form.controls.name.touched && form.controls.name.invalid) {
-                <span class="field-error">{{ i18n.t('admin.products.nameError') }}</span>
+                <span class="field-error">
+                  @if (form.controls.name.hasError('required')) {
+                    {{ i18n.t('admin.products.nameRequired') }}
+                  } @else if (form.controls.name.hasError('maxlength')) {
+                    {{ i18n.t('admin.products.nameLong') }}
+                  } @else {
+                    {{ i18n.t('admin.products.nameShort') }}
+                  }
+                </span>
               }
             </label>
 
@@ -150,7 +169,13 @@ const CATEGORIES = ['sports', 'clothes', 'electronics', 'general'];
               <span class="field-label">{{ i18n.t('admin.products.price') }}</span>
               <input class="field-input" type="number" min="0" step="1" formControlName="price" dir="ltr" />
               @if (form.controls.price.touched && form.controls.price.invalid) {
-                <span class="field-error">{{ i18n.t('admin.products.priceError') }}</span>
+                <span class="field-error">
+                  {{
+                    form.controls.price.hasError('required')
+                      ? i18n.t('admin.products.priceRequired')
+                      : i18n.t('admin.products.pricePositive')
+                  }}
+                </span>
               }
             </label>
 
@@ -166,6 +191,15 @@ const CATEGORIES = ['sports', 'clothes', 'electronics', 'general'];
             <label class="field">
               <span class="field-label">{{ i18n.t('admin.products.stock') }}</span>
               <input class="field-input" type="number" min="0" step="1" formControlName="stock" dir="ltr" />
+              @if (form.controls.stock.touched && form.controls.stock.invalid) {
+                <span class="field-error">
+                  {{
+                    form.controls.stock.hasError('whole')
+                      ? i18n.t('admin.products.stockWhole')
+                      : i18n.t('admin.products.stockNegative')
+                  }}
+                </span>
+              }
             </label>
 
             <label class="field modal__full">
@@ -176,6 +210,9 @@ const CATEGORIES = ['sports', 'clothes', 'electronics', 'general'];
             <label class="field modal__full">
               <span class="field-label">{{ i18n.t('admin.products.description') }}</span>
               <textarea class="field-textarea" rows="4" formControlName="description"></textarea>
+              @if (form.controls.description.touched && form.controls.description.invalid) {
+                <span class="field-error">{{ i18n.t('admin.products.descriptionLong') }}</span>
+              }
             </label>
           </div>
 
@@ -500,12 +537,12 @@ export class AdminProductsComponent implements OnInit {
   readonly deleteTarget = signal<AdminProduct | null>(null);
 
   readonly form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    price: [0, [Validators.required, Validators.min(0)]],
+    name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(80)]],
+    price: [0, [Validators.required, isPositive]],
     category: ['general'],
-    stock: [0, [Validators.min(0)]],
+    stock: [0, [isWholeNumber, Validators.min(0)]],
     imageUrl: [''],
-    description: [''],
+    description: ['', [Validators.maxLength(500)]],
   });
 
   private searchTimer: ReturnType<typeof setTimeout> | null = null;

@@ -32,7 +32,13 @@ import { WishlistService } from '../../../services/wishlist-service';
                   <span class="field-label">{{ i18n.t('account.name') }}</span>
                   <input class="field-input" type="text" formControlName="name" />
                   @if (form.controls.name.touched && form.controls.name.invalid) {
-                    <span class="field-error">{{ i18n.t('auth.errors.nameShort') }}</span>
+                    <span class="field-error">
+                      {{
+                        form.controls.name.hasError('required')
+                          ? i18n.t('auth.errors.nameRequired')
+                          : i18n.t('auth.errors.nameShort')
+                      }}
+                    </span>
                   }
                 </label>
 

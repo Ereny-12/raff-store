@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,7 +8,14 @@ import { AuthService } from '../../../services/auth-service';
 
 type AuthMode = 'login' | 'signup';
 
-const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
+// The same conditions the shop-api's signup schema enforces.
+function hasLetter(control: AbstractControl): ValidationErrors | null {
+  return /[a-zA-Z]/.test(String(control.value ?? '')) ? null : { letter: true };
+}
+
+function hasNumber(control: AbstractControl): ValidationErrors | null {
+  return /[0-9]/.test(String(control.value ?? '')) ? null : { number: true };
+}
 
 @Component({
   selector: 'app-login-page',
@@ -35,6 +42,15 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
                 dir="ltr"
                 autocomplete="one-time-code"
               />
+              @if (showError(otpForm.controls.otp)) {
+                <span class="field-error">
+                  {{
+                    otpForm.controls.otp.hasError('required')
+                      ? i18n.t('auth.errors.otpRequired')
+                      : i18n.t('auth.errors.invalidOtp')
+                  }}
+                </span>
+              }
             </label>
 
             @if (errorKey()) {
@@ -86,8 +102,14 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
               <label class="field">
                 <span class="field-label">{{ i18n.t('auth.email') }}</span>
                 <input class="field-input" type="email" formControlName="email" dir="ltr" autocomplete="email" />
-                @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
-                  <span class="field-error">{{ i18n.t('auth.errors.emailInvalid') }}</span>
+                @if (showError(loginForm.controls.email)) {
+                  <span class="field-error">
+                    {{
+                      loginForm.controls.email.hasError('required')
+                        ? i18n.t('auth.errors.emailRequired')
+                        : i18n.t('auth.errors.emailInvalid')
+                    }}
+                  </span>
                 }
               </label>
 
@@ -100,7 +122,7 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
                   dir="ltr"
                   autocomplete="current-password"
                 />
-                @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+                @if (showError(loginForm.controls.password)) {
                   <span class="field-error">{{ i18n.t('auth.errors.passwordRequired') }}</span>
                 }
               </label>
@@ -118,16 +140,28 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
               <label class="field">
                 <span class="field-label">{{ i18n.t('auth.name') }}</span>
                 <input class="field-input" type="text" formControlName="name" autocomplete="name" />
-                @if (signupForm.controls.name.touched && signupForm.controls.name.invalid) {
-                  <span class="field-error">{{ i18n.t('auth.errors.nameShort') }}</span>
+                @if (showError(signupForm.controls.name)) {
+                  <span class="field-error">
+                    {{
+                      signupForm.controls.name.hasError('required')
+                        ? i18n.t('auth.errors.nameRequired')
+                        : i18n.t('auth.errors.nameShort')
+                    }}
+                  </span>
                 }
               </label>
 
               <label class="field">
                 <span class="field-label">{{ i18n.t('auth.email') }}</span>
                 <input class="field-input" type="email" formControlName="email" dir="ltr" autocomplete="email" />
-                @if (signupForm.controls.email.touched && signupForm.controls.email.invalid) {
-                  <span class="field-error">{{ i18n.t('auth.errors.emailInvalid') }}</span>
+                @if (showError(signupForm.controls.email)) {
+                  <span class="field-error">
+                    {{
+                      signupForm.controls.email.hasError('required')
+                        ? i18n.t('auth.errors.emailRequired')
+                        : i18n.t('auth.errors.emailInvalid')
+                    }}
+                  </span>
                 }
               </label>
 
@@ -140,13 +174,17 @@ const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
                   dir="ltr"
                   autocomplete="new-password"
                 />
-                @if (signupForm.controls.password.touched && signupForm.controls.password.invalid) {
+                @if (showError(signupForm.controls.password)) {
                   <span class="field-error">
-                    {{
-                      signupForm.controls.password.hasError('minlength')
-                        ? i18n.t('auth.errors.passwordShort')
-                        : i18n.t('auth.errors.passwordWeak')
-                    }}
+                    @if (signupForm.controls.password.hasError('required')) {
+                      {{ i18n.t('auth.errors.passwordRequired') }}
+                    } @else if (signupForm.controls.password.hasError('minlength')) {
+                      {{ i18n.t('auth.errors.passwordShort') }}
+                    } @else if (signupForm.controls.password.hasError('letter')) {
+                      {{ i18n.t('auth.errors.passwordLetter') }}
+                    } @else {
+                      {{ i18n.t('auth.errors.passwordNumber') }}
+                    }
                   </span>
                 } @else {
                   <span class="auth-hint">{{ i18n.t('auth.passwordHint') }}</span>
@@ -295,27 +333,30 @@ export class LoginPageComponent implements OnInit {
   readonly mode = signal<AuthMode>('login');
   readonly step = signal<'form' | 'otp'>('form');
   readonly submitting = signal(false);
+  readonly submitted = signal(false);
   readonly errorKey = signal<string | null>(null);
   readonly noticeKey = signal<string | null>(null);
   private readonly pendingEmail = signal('');
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required]],
   });
 
   readonly signupForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: [
-      '',
-      [Validators.required, Validators.minLength(8), Validators.pattern(PASSWORD_PATTERN)],
-    ],
+    password: ['', [Validators.required, Validators.minLength(8), hasLetter, hasNumber]],
   });
 
   readonly otpForm = this.fb.nonNullable.group({
-    otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
   });
+
+  /** A field only turns red after she touches it or tries to submit. */
+  showError(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || this.submitted());
+  }
 
   ngOnInit(): void {
     this.title.setTitle(`${this.i18n.t('auth.title')} — ${this.i18n.t('brand.name')}`);
@@ -328,6 +369,9 @@ export class LoginPageComponent implements OnInit {
     this.mode.set(mode);
     this.errorKey.set(null);
     this.noticeKey.set(null);
+    this.submitted.set(false);
+    this.loginForm.markAsUntouched();
+    this.signupForm.markAsUntouched();
   }
 
   backToForm(): void {
@@ -335,10 +379,13 @@ export class LoginPageComponent implements OnInit {
     this.mode.set('login');
     this.errorKey.set(null);
     this.noticeKey.set(null);
+    this.submitted.set(false);
+    this.otpForm.markAsUntouched();
   }
 
   async submitLogin(): Promise<void> {
     if (this.loginForm.invalid) {
+      this.submitted.set(true);
       this.loginForm.markAllAsTouched();
       return;
     }
@@ -357,6 +404,7 @@ export class LoginPageComponent implements OnInit {
 
   async submitSignup(): Promise<void> {
     if (this.signupForm.invalid) {
+      this.submitted.set(true);
       this.signupForm.markAllAsTouched();
       return;
     }
@@ -380,6 +428,7 @@ export class LoginPageComponent implements OnInit {
 
   async submitOtp(): Promise<void> {
     if (this.otpForm.invalid) {
+      this.submitted.set(true);
       this.otpForm.markAllAsTouched();
       return;
     }

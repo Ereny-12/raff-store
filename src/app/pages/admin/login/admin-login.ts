@@ -46,6 +46,15 @@ import { BrandMarkComponent } from '../../../components/global/brand-mark/brand-
               autocomplete="username"
               placeholder="admin34@gmail.com"
             />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <span class="field-error">
+                {{
+                  form.controls.email.hasError('required')
+                    ? i18n.t('auth.errors.emailRequired')
+                    : i18n.t('auth.errors.emailInvalid')
+                }}
+              </span>
+            }
           </label>
 
           <label class="field">
@@ -57,6 +66,9 @@ import { BrandMarkComponent } from '../../../components/global/brand-mark/brand-
               dir="ltr"
               autocomplete="current-password"
             />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <span class="field-error">{{ i18n.t('auth.errors.passwordRequired') }}</span>
+            }
           </label>
 
           @if (error()) {

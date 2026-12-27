@@ -11,8 +11,6 @@ import { ErrorMapperService } from '../../../services/error-mapper-service';
 import { IOrder, OrderSubmission } from '../../../models/iorder';
 import { PriceComponent } from '../../../components/global/price/price';
 
-const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
-
 @Component({
   selector: 'app-checkout-page',
   standalone: true,
@@ -80,13 +78,7 @@ const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
                 autocomplete="name"
               />
               @if (showError('fullName')) {
-                <span class="field-error">
-                  @if (form.controls.fullName.hasError('required')) {
-                    {{ i18n.t('checkout.validation.fullNameRequired') }}
-                  } @else if (form.controls.fullName.hasError('minlength')) {
-                    {{ i18n.t('checkout.validation.fullNameMin') }}
-                  }
-                </span>
+                <span class="field-error">{{ i18n.t('checkout.validation.fullNameRequired') }}</span>
               }
             </div>
 
@@ -105,13 +97,7 @@ const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
                 autocomplete="tel"
               />
               @if (showError('phone')) {
-                <span class="field-error">
-                  @if (form.controls.phone.hasError('required')) {
-                    {{ i18n.t('checkout.validation.phoneRequired') }}
-                  } @else if (form.controls.phone.hasError('pattern')) {
-                    {{ i18n.t('checkout.validation.phoneInvalid') }}
-                  }
-                </span>
+                <span class="field-error">{{ i18n.t('checkout.validation.phoneRequired') }}</span>
               }
             </div>
 
@@ -125,12 +111,8 @@ const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
                 class="field-input"
                 formControlName="city"
                 [placeholder]="i18n.t('checkout.cityPlaceholder')"
-                [attr.aria-invalid]="showError('city')"
                 autocomplete="address-level2"
               />
-              @if (showError('city')) {
-                <span class="field-error">{{ i18n.t('checkout.validation.cityMax') }}</span>
-              }
             </div>
 
             <div class="field">
@@ -143,12 +125,8 @@ const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
                 class="field-input"
                 formControlName="address"
                 [placeholder]="i18n.t('checkout.addressPlaceholder')"
-                [attr.aria-invalid]="showError('address')"
                 autocomplete="street-address"
               />
-              @if (showError('address')) {
-                <span class="field-error">{{ i18n.t('checkout.validation.addressMax') }}</span>
-              }
             </div>
 
             <div class="field">
@@ -161,11 +139,7 @@ const EGYPT_PHONE_REGEX = /^01[0125][0-9]{8}$/;
                 class="field-textarea"
                 formControlName="notes"
                 [placeholder]="i18n.t('checkout.notesPlaceholder')"
-                [attr.aria-invalid]="showError('notes')"
               ></textarea>
-              @if (showError('notes')) {
-                <span class="field-error">{{ i18n.t('checkout.validation.notesMax') }}</span>
-              }
             </div>
 
             <button
@@ -433,11 +407,11 @@ export class CheckoutPageComponent implements OnInit {
   readonly confirmedOrder = signal<IOrder | null>(null);
 
   readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(3)]],
-    phone: ['', [Validators.required, Validators.pattern(EGYPT_PHONE_REGEX)]],
-    city: ['', [Validators.maxLength(80)]],
-    address: ['', [Validators.maxLength(200)]],
-    notes: ['', [Validators.maxLength(300)]],
+    fullName: ['', [Validators.required]],
+    phone: ['', [Validators.required]],
+    city: [''],
+    address: [''],
+    notes: [''],
   });
 
   ngOnInit(): void {
