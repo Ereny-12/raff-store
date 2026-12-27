@@ -55,7 +55,7 @@ import { PriceComponent } from '../../../components/global/price/price';
           <dl class="hero__stats" [appReveal]="480">
             <div class="hero__stat">
               <dt>{{ i18n.t('home.statProducts') }}</dt>
-              <dd>30</dd>
+              <dd>{{ productCount() }}</dd>
             </div>
             <div class="hero__stat">
               <dt>{{ i18n.t('home.statCurrency') }}</dt>
@@ -520,6 +520,14 @@ export class HomePageComponent implements OnInit {
   readonly allProducts = signal<IProduct[]>([]);
 
   readonly headlineWords = computed(() => this.i18n.t('home.headline').split(/\s+/).filter(Boolean));
+
+  // The hero count comes from the catalogue the API returned, not a fixed number.
+  readonly productCount = computed<string>(() => {
+    if (this.loading() || this.errorKey()) {
+      return '...';
+    }
+    return String(this.allProducts().length);
+  });
 
   readonly categories = computed<CategorySummary[]>(() => {
     const counts = new Map<string, number>();

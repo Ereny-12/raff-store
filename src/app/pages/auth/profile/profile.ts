@@ -3,7 +3,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { USE_MOCK } from '../../../../environments/environment';
 import { I18nService } from '../../../services/i18n-service';
 import { AuthService } from '../../../services/auth-service';
 import { WishlistService } from '../../../services/wishlist-service';
@@ -220,7 +219,8 @@ export class AccountPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly title = inject(Title);
 
-  readonly canEdit = USE_MOCK;
+  // The live API saves the new name through PATCH /customers/me, so the form stays editable.
+  readonly canEdit = true;
   readonly saved = signal(false);
   readonly dirty = signal(false);
 
