@@ -7,6 +7,8 @@ export interface AuthRepository {
   signup(name: string, email: string, password: string): Observable<AuthMessageResponse>;
   confirmEmail(email: string, otp: string): Observable<AuthMessageResponse>;
   resendOtp(email: string): Observable<AuthMessageResponse>;
+  forgotPassword(email: string): Observable<AuthMessageResponse>;
+  resetPassword(token: string, password: string): Observable<AuthMessageResponse>;
   me(token: string): Observable<IUser>;
   updateProfile(email: string, name: string): Observable<IUser>;
 }

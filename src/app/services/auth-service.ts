@@ -54,6 +54,23 @@ export class AuthService {
     return this.repo.resendOtp(email.trim().toLowerCase()).pipe(map(() => undefined));
   }
 
+  /** Asks the API to mail a reset link; returns the API's own confirmation sentence. */
+  forgotPassword(email: string): Observable<string> {
+    return this.repo
+      .forgotPassword(email.trim().toLowerCase())
+      .pipe(map((response) => response.message ?? ''));
+  }
+
+  /** Sets the new password with the token from the reset link. */
+  resetPassword(token: string, password: string): Observable<string> {
+    return this.repo.resetPassword(token, password).pipe(
+      map((response) => {
+        this.toast.show(this.i18n.t('auth.reset.done'));
+        return response.message ?? '';
+      }),
+    );
+  }
+
   /** Re-checks a stored session so a revoked or expired token logs the user out. */
   async restore(): Promise<void> {
     const token = this._token();

@@ -127,6 +127,10 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
                 }
               </label>
 
+              <div class="auth-links auth-links--end">
+                <a class="link-btn" routerLink="/forgot-password">{{ i18n.t('auth.forgot.link') }}</a>
+              </div>
+
               @if (errorKey()) {
                 <p class="alert-banner">{{ i18n.t(errorKey()!) }}</p>
               }
@@ -289,6 +293,10 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
       display: flex;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .auth-links--end {
+      justify-content: flex-end;
     }
 
     .link-btn {

@@ -65,6 +65,17 @@ export class HttpAuthRepository implements AuthRepository {
     return this.http.post<AuthMessageResponse>(`${API.baseUrl}/customers/resend-otp`, { email });
   }
 
+  forgotPassword(email: string): Observable<AuthMessageResponse> {
+    return this.http.post<AuthMessageResponse>(`${API.baseUrl}/customers/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, password: string): Observable<AuthMessageResponse> {
+    return this.http.patch<AuthMessageResponse>(
+      `${API.baseUrl}/customers/reset-password/${encodeURIComponent(token)}`,
+      { password },
+    );
+  }
+
   updateProfile(email: string, name: string): Observable<IUser> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${readStoredToken()}` });
     return this.http

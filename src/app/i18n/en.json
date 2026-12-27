@@ -213,7 +213,24 @@
     },
     "welcome": "Welcome {{name}}",
     "signedOut": "Signed out",
-    "accountCreated": "Your account is created and you are signed in"
+    "accountCreated": "Your account is created and you are signed in",
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Forgot password?",
+      "subtitle": "Type your email and we will send you a link to change your password.",
+      "cta": "Send the reset link",
+      "sent": "If this email is registered with us, a reset link is on its way",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Type the new password for your account.",
+      "newPassword": "New password",
+      "newPasswordRequired": "The new password is required",
+      "cta": "Save the new password",
+      "done": "Your password is changed, sign in with the new one",
+      "invalid": "This reset link is wrong or its time is over, ask for a new one"
+    }
   },
   "wishlist": {
     "title": "Wishlist",

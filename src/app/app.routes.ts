@@ -7,6 +7,8 @@ import { CheckoutPageComponent } from './pages/user/checkout/checkout';
 import { NotFoundPageComponent } from './pages/error/error';
 import { LoginPageComponent } from './pages/auth/login/login';
 import { AccountPageComponent } from './pages/auth/profile/profile';
+import { ForgotPasswordPageComponent } from './pages/auth/forgot-password/forgot-password';
+import { ResetPasswordPageComponent } from './pages/auth/reset-password/reset-password';
 import { WishlistPageComponent } from './pages/user/wishlist/wishlist';
 import { InfoPageComponent } from './pages/user/info/info';
 import { authGuard } from './guard/auth-guard';
@@ -25,6 +27,8 @@ export const routes: Routes = [
   { path: 'cart', component: CartPageComponent },
   { path: 'checkout', component: CheckoutPageComponent },
   { path: 'login', component: LoginPageComponent },
+  { path: 'forgot-password', component: ForgotPasswordPageComponent },
+  { path: 'reset-password/:token', component: ResetPasswordPageComponent },
   { path: 'account', component: AccountPageComponent, canActivate: [authGuard] },
   { path: 'wishlist', component: WishlistPageComponent },
   { path: 'about', component: InfoPageComponent, data: { page: 'about' } },

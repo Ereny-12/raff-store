@@ -5,6 +5,7 @@ import { AuthMessageResponse, AuthSession, IUser, RawUser } from '../models/iuse
 import { AuthRepository } from './auth-repository';
 
 const USERS_KEY = 'raff.mock.users.v1';
+const RESET_KEY = 'raff.mock.reset.v1';
 
 interface StoredUser extends RawUser {
   password: string;
@@ -78,6 +79,48 @@ export class MockAuthRepository implements AuthRepository {
       return this.fail(404, 'We do not have an account with this email');
     }
     return of({ status: 'success', message: 'A new code is on its way' }).pipe(delay(240));
+  }
+
+  forgotPassword(email: string): Observable<AuthMessageResponse> {
+    const normalized = email.trim().toLowerCase();
+    const user = this.readUsers().find((candidate) => candidate.email === normalized);
+    if (user) {
+      try {
+        localStorage.setItem(RESET_KEY, normalized);
+      } catch {
+        // Storage may be unavailable in restricted contexts
+      }
+    }
+    return of({
+      status: 'success',
+      message: 'If this email is registered with us, a reset link is on its way',
+    }).pipe(delay(320));
+  }
+
+  resetPassword(token: string, password: string): Observable<AuthMessageResponse> {
+    let email = '';
+    try {
+      email = localStorage.getItem(RESET_KEY) ?? '';
+    } catch {
+      email = '';
+    }
+    const users = this.readUsers();
+    const user = email ? users.find((candidate) => candidate.email === email) : undefined;
+    if (!token || !user) {
+      return this.fail(400, 'This reset link is wrong or its time is over, ask for a new one');
+    }
+    user.password = password;
+    this.writeUsers(users);
+    try {
+      localStorage.removeItem(RESET_KEY);
+    } catch {
+      // Storage may be unavailable in restricted contexts
+    }
+    return of({
+      status: 'success',
+      message: 'Your password is changed, sign in with the new one',
+      user: this.toAuthUser(user),
+    }).pipe(delay(320));
   }
 
   me(token: string): Observable<IUser> {
