@@ -202,6 +202,12 @@ function hasNumber(control: AbstractControl): ValidationErrors | null {
               <button class="btn btn-primary btn-full" type="submit" [disabled]="submitting()">
                 {{ submitting() ? i18n.t('auth.working') : i18n.t('auth.signupCta') }}
               </button>
+
+              <div class="auth-links auth-links--end">
+                <button class="link-btn" type="button" (click)="switchMode('login')">
+                  {{ i18n.t('auth.alreadyAccount') }}
+                </button>
+              </div>
             </form>
           }
         }
