@@ -171,6 +171,8 @@ export class ForgotPasswordPageComponent implements OnInit {
         return 'auth.errors.invalidInput';
       case 429:
         return 'errors.rateLimit';
+      case 503:
+        return 'auth.forgot.mailDown';
       default:
         return 'errors.generic';
     }

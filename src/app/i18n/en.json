@@ -220,7 +220,8 @@
       "subtitle": "Type your email and we will send you a link to change your password.",
       "cta": "Send the reset link",
       "sent": "If this email is registered with us, a reset link is on its way",
-      "backToLogin": "Back to sign in"
+      "backToLogin": "Back to sign in",
+      "mailDown": "Our email service is not set up right now, please try again later."
     },
     "reset": {
       "title": "New password",
